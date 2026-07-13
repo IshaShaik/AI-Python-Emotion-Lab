@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI Python Learning Lab
 
 A beginner-friendly, project-based tool for teaching **Variables, Data Types,
@@ -95,3 +96,7 @@ the host, and consider network-isolating that process too.
 - Add more concepts to teach by extending `CONCEPT_DEFS` in
   `backend/checker.py` and `CONCEPT_ICONS` in `frontend/checker.js`.
 - Add more hint rules in `backend/checker.py::get_hints()`.
+=======
+# AI-Python-Emotion-Lab
+AI-powered facial emotion detection project for learning Python programming concepts.
+>>>>>>> e1784f472d48817a0aa7cc71f924738d84273774
