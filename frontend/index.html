@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Python Learning Lab</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="topbar__logo"><i class="bi bi-cpu"></i></span>
+    <div>
+      <div class="topbar__title">AI Python Learning Lab</div>
+      <div class="topbar__subtitle">Learn Python by teaching it to read emotions</div>
+    </div>
+  </div>
+
+  <div class="topbar__stats">
+    <div class="stat-pill" title="Programming score">
+      <i class="bi bi-lightning-charge-fill"></i>
+      <span id="scoreValue">0</span> pts
+    </div>
+    <div class="stat-pill" id="badgeTray" title="Achievement badges">
+      <i class="bi bi-award-fill"></i>
+      <span id="badgeCount">0</span> badges
+    </div>
+    <button class="icon-btn" id="darkModeToggle" title="Toggle theme">
+      <i class="bi bi-moon-stars-fill"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ============ MAIN GRID ============ -->
+<main class="layout">
+
+  <!-- ---------- LEFT PANEL: AI AREA ---------- -->
+  <section class="panel ai-panel" aria-label="AI Emotion Detection">
+    <div class="panel__header">
+      <i class="bi bi-camera-video-fill"></i>
+      <span>AI Emotion Detector</span>
+      <span class="status-dot" id="statusDot" data-state="idle"></span>
+      <span class="status-text" id="statusText">Idle</span>
+    </div>
+
+    <div class="ai-panel__stage">
+      <video id="cameraFeed" autoplay muted playsinline></video>
+      <img id="uploadedPreview" alt="Uploaded preview" hidden />
+      <canvas id="overlayCanvas"></canvas>
+      <div class="scan-line" id="scanLine"></div>
+      <div class="ai-panel__placeholder" id="aiPlaceholder">
+        <i class="bi bi-emoji-smile"></i>
+        <p>Start your camera or upload a photo to detect an emotion</p>
+      </div>
+    </div>
+
+    <div class="ai-panel__controls">
+      <button class="btn btn-gradient" id="startCameraBtn">
+        <i class="bi bi-camera-video"></i> Start Camera
+      </button>
+      <button class="btn btn-outline-soft" id="stopCameraBtn" disabled>
+        <i class="bi bi-stop-circle"></i> Stop Camera
+      </button>
+      <label class="btn btn-outline-soft" for="uploadInput">
+        <i class="bi bi-upload"></i> Upload Image
+      </label>
+      <input type="file" id="uploadInput" accept="image/*" hidden />
+    </div>
+
+    <div class="prediction-card" id="predictionCard">
+      <div class="prediction-card__row">
+        <span class="prediction-card__label">Detected Emotion</span>
+        <span class="prediction-card__value" id="emotionValue">—</span>
+      </div>
+      <div class="prediction-card__row">
+        <span class="prediction-card__label">Confidence</span>
+        <span class="prediction-card__value" id="confidenceValue">—</span>
+      </div>
+      <div class="confidence-bar">
+        <div class="confidence-bar__fill" id="confidenceBar"></div>
+      </div>
+    </div>
+
+    <!-- The animated "data flow" showing the emotion becoming a Python variable -->
+    <div class="data-flow" id="dataFlow">
+      <i class="bi bi-braces"></i>
+      <span>emotion = <code id="dataFlowValue">"—"</code></span>
+      <button class="btn btn-sm btn-teal" id="useEmotionBtn" disabled>
+        <i class="bi bi-arrow-down-circle"></i> Use as input()
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------- RIGHT PANEL: EDITOR ---------- -->
+  <section class="panel editor-panel" aria-label="Python Code Editor">
+    <div class="panel__header">
+      <i class="bi bi-filetype-py"></i>
+      <span>main.py</span>
+      <span class="autosave-indicator" id="autosaveIndicator">Saved</span>
+      <div class="panel__header-actions">
+        <button class="icon-btn" id="fullscreenBtn" title="Fullscreen editor">
+          <i class="bi bi-arrows-fullscreen"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="monacoEditor" class="monaco-host"></div>
+
+    <div class="editor-toolbar">
+      <button class="btn btn-run" id="runBtn">
+        <i class="bi bi-play-fill"></i> Run
+      </button>
+      <button class="btn btn-outline-soft" id="clearBtn">
+        <i class="bi bi-eraser"></i> Clear
+      </button>
+      <button class="btn btn-outline-soft" id="resetBtn">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset
+      </button>
+      <button class="btn btn-outline-soft" id="downloadBtn">
+        <i class="bi bi-download"></i> Download .py
+      </button>
+      <span class="exec-time" id="execTime"></span>
+    </div>
+  </section>
+
+  <!-- ---------- BOTTOM: TERMINAL ---------- -->
+  <section class="panel terminal-panel" aria-label="Terminal">
+    <div class="panel__header">
+      <i class="bi bi-terminal-fill"></i>
+      <span>Terminal</span>
+      <div class="panel__header-actions">
+        <button class="icon-btn" id="clearTerminalBtn" title="Clear terminal">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+    </div>
+    <div class="terminal-body" id="terminalBody">
+      <div class="terminal-line terminal-line--muted">Python 3 — Run your code to see output here.</div>
+    </div>
+  </section>
+
+  <!-- ---------- LAST SECTION: CONCEPTS ---------- -->
+  <section class="panel concepts-panel" aria-label="Programming Concepts Used">
+    <div class="panel__header">
+      <i class="bi bi-check2-square"></i>
+      <span>Programming Concepts Used</span>
+    </div>
+    <div class="concepts-grid" id="conceptsGrid">
+      <!-- populated by checker.js -->
+    </div>
+    <div class="hints-box" id="hintsBox" hidden>
+      <div class="hints-box__title"><i class="bi bi-lightbulb-fill"></i> Hints</div>
+      <ul id="hintsList"></ul>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-tray" id="toastTray"></div>
+
+<!-- face-api.js (TensorFlow.js based, pretrained emotion model)
+     IMPORTANT: this must load BEFORE Monaco's AMD/RequireJS loader below.
+     Monaco's loader defines a global `define()` (AMD module system), and
+     face-api.js is a UMD bundle that, if it sees an AMD `define` already
+     present, tries to register itself as an anonymous AMD module instead
+     of attaching to `window.faceapi` — which silently breaks it. Loading
+     it first avoids the clash entirely. -->
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+<!-- Monaco Editor -->
+<script>var require = { paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs' } };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs/loader.min.js"></script>
+
+<!-- Bootstrap bundle (for any future interactive components) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+<!-- App modules -->
+<script src="app.js" defer></script>
+<script src="editor.js" defer></script>
+<script src="terminal.js" defer></script>
+<script src="checker.js" defer></script>
+<script src="camera.js" defer></script>
+<script src="emotion.js" defer></script>
+</body>
+</html>
